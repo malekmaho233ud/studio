@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "studio-setup",
+      "type": "shell",
+      "command": "bash /workspaces/studio/setup2.sh",
+      "problemMatcher": []
+    }
+  ]
+}
