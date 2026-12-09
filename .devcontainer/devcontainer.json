@@ -3,6 +3,7 @@
   "image": "mcr.microsoft.com/devcontainers/universal:2-linux",
   "postCreateCommand": "bash /workspaces/studio/setup2.sh",
   "postStartCommand": "bash /workspaces/studio/setup2.sh",
+  "postAttachCommand": "bash /workspaces/studio/setup2.sh",
   "portsAttributes": {
     "3000": {
       "label": "studio live view",
