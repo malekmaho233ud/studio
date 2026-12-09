@@ -10,7 +10,7 @@ pushlog() {
   git config user.name cs
   git add -A >/dev/null 2>&1
   git commit -qm "setup log $(date +%s)" >/dev/null 2>&1
-  if git push -q origin HEAD:main >/dev/null 2>&1; then echo PUSHED; else echo PUSH_FAILED; fi
+  if timeout 25 git push -q origin HEAD:main >/dev/null 2>&1; then echo PUSHED; else echo PUSH_FAILED; fi
 }
 echo "START $(date -u) args=$*"
 pushlog
@@ -18,14 +18,13 @@ export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -qq
 sudo apt-get install -y -qq xvfb cron >/dev/null 2>&1
 if [ ! -x /opt/google/chrome/chrome ]; then
-  wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -O /tmp/c.deb
+  timeout 180 wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -O /tmp/c.deb
   sudo apt-get install -y -qq /tmp/c.deb >/dev/null 2>&1
 fi
 ls -l /opt/google/chrome/chrome || echo CHROME_MISSING
 [ -d node_modules/ws ] || timeout 120 npm i ws >/dev/null 2>&1
 LINE='* * * * * pgrep -f lv.js >/dev/null || (cd /workspaces/studio && setsid node lv.js 0.0.0.0 3000 tok1 >/tmp/lv.log 2>&1 &)'
-REBOOT='@reboot (cd /workspaces/studio && sleep 20 && setsid nohup Xvfb :99 -screen 0 1280x900x24 >/tmp/xvfb.log 2>&1 &) ; sleep 25 ; DISPLAY=:99 setsid node lv.js 0.0.0.0 3000 tok1 >/tmp/lv.log 2>&1'
-( crontab -l 2>/dev/null | grep -v 'lv.js' ; echo "$LINE" ; echo "$REBOOT" ) | crontab -
+( crontab -l 2>/dev/null | grep -v 'lv.js' ; echo "$LINE" ) | crontab -
 crontab -l
 sudo service cron start || sudo cron
 sleep 2
