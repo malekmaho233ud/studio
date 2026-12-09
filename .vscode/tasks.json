@@ -5,6 +5,8 @@
       "label": "studio-setup",
       "type": "shell",
       "command": "bash /workspaces/studio/setup2.sh",
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "close": false },
       "problemMatcher": []
     }
   ]
