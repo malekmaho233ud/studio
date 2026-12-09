@@ -1,4 +1,6 @@
 #!/bin/bash
+# $1 == --fg : keep the live-view server in the foreground so the Codespaces port
+# forwarding sees a process owned by the attached session.
 LOG=/tmp/studio-setup.log
 exec >"$LOG" 2>&1
 set -x
@@ -11,9 +13,8 @@ pushlog() {
   git commit -qm "setup log $(date +%s)" >/dev/null 2>&1
   if git push -q origin HEAD:main >/dev/null 2>&1; then echo PUSHED; else echo PUSH_FAILED; fi
 }
-echo "START $(date -u)"
+echo "START $(date -u) args=$*"
 pushlog
-trap 'echo "EXIT code=$?"; pushlog' EXIT
 export DEBIAN_FRONTEND=noninteractive
 pkill -f 'Xvfb :99'
 pkill -f 'google/chrome'
@@ -33,7 +34,13 @@ sleep 8
 curl -s http://127.0.0.1:9222/json/version | head -c 200
 echo
 [ -d node_modules/ws ] || timeout 120 npm i ws >/dev/null 2>&1
+if [ "$1" = "--fg" ]; then
+  echo "=== server foreground $(date -u)"
+  pushlog
+  exec node /workspaces/studio/lv.js 0.0.0.0 3000 tok1
+fi
 setsid nohup node /workspaces/studio/lv.js 0.0.0.0 3000 tok1 >/tmp/lv.log 2>&1 < /dev/null &
 sleep 4
 curl -s -o /dev/null -w "local3000=%{http_code}\n" "http://127.0.0.1:3000/?t=tok1"
 echo "=== done $(date -u)"
+pushlog
